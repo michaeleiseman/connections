@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connections</title>
+    <style>
+        body {
+            margin: 0px;
+        }
+        #game {
+            position: relative;
+            margin: auto;
+            width: 95%;
+            height: 350px;
+        }
+        .card {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 80px;
+            border-radius: 6px;
+            background-color: rgb(237, 237, 226);
+            font-weight: bold;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .selected {
+            background-color: black;
+            color: white;
+        }
+        p {
+            text-align: center;
+            font-family: Arial, Helvetica, sans-serif;
+            color: rgb(18, 18, 18);
+        }
+        span {
+            text-align: center;
+            font-family:Arial, Helvetica, sans-serif;
+            cursor: pointer;
+        }
+        #mistakes {
+            margin-top: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            color: rgb(90, 89, 78);
+            font-family:Arial, Helvetica, sans-serif;
+        }
+        .dot {
+            display: inline-block;
+            height: 1em;
+            width: 1em;
+            background-color: black;
+            border-radius: 100%;
+        }
+        #submit {
+            display: flex;
+            justify-content: center;
+        }
+        button {
+            /* Border & Pill Shape */
+            border: 1px solid black;
+            border-radius: 9999px;
+            /* Spacing & Styling */
+            padding: 12px 28px;
+            background-color: #ffffff;
+            cursor: pointer;
+            margin-left: 5px;
+            margin-right: 5px;
+        }
+        button:disabled {
+            cursor:text;
+            border-color: #909090;
+        }
+        .banner {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 80px;
+            font-size: 20px;
+            color: rgb(18, 18, 18);
+            gap: 5x;
+        }
+        .green {
+            background-color: rgb(160, 195, 90);
+        }
+        .blue {
+            background-color: rgb(176, 196, 239);
+        }
+        .yellow {
+            background-color: rgb(249, 223, 109);
+        }
+        .purple {
+            background-color: rgb(186, 129, 197);
+        }
+        .name {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <p>Create four groups of four!</p>
+    <div class="completed"></div>
+    <div id="game"></div>
+    <div id="mistakes">
+        <div>Mistakes Remaining:</div>
+        <div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+    </div>
+    <div id="submit">
+        <button disabled>Deselect All</button>
+        <button disabled>Submit</button>
+    </div>
+    <script>
+        class Game {
+            constructor(element, categories) {
+                this.element = element;
+                let width = element.getBoundingClientRect().width;
+                this.gap = 10
+                this.cardWidth = (width - 5 * this.gap) / 4;
+                this.categories = categories;
+                this.matchedCategories = [];
+                this.element.game = this;
+                this.cards = [];
+                for(let category of this.categories) {
+                    for(let clue of category.clues) {
+                        this.cards.push(new Card(category, clue.toUpperCase(), this));
+                    }
+                }
+                this.cells = this.createCells();
+                this.shuffleCards();
+                this.placeCards();
+                this.selectedCards = [];
+                this.deselectButton = document.getElementsByTagName("button")[0];
+                this.deselectButton.game = this;
+                this.deselectButton.addEventListener("click", this.deselect, false);
+                this.submit = document.getElementsByTagName("button")[1];
+                this.submit.game = this;
+                this.submit.addEventListener("click", this.enter, false);
+                this.counter = null;
+                this.timer = null;
+                this.sine = [0, 0.309, 0.588, 0.809, 0.951, 1, 0.951, 0.809, 0.588, 0.309, 0, -0.309, -0.588, -0.809, -0.951, -1, -0.951, -0.809, -0.588, -0.309];
+            }
+            enter() {
+                let selectedCards = this.game.selectedCards;
+                let categories = selectedCards.map(card => card.category.name);
+                //sort the cards from left to right and top to bottom
+                this.game.selectedCards = selectedCards.sort(function(a,b) {
+                    if(a.cell.col != b.cell.col) {
+                        return a.cell.col - b.cell.col;
+                    }
+                    return a.cell.row - b.cell.row;
+                } );
+                let match = false;
+                //if all of the selected cards come from the same category
+                if(categories[0] == categories[1] && categories[1] == categories[2] && categories[2] == categories[3]) {
+                    match = true;
+                }
+                this.game.bounceCards(match);
+            }
+            getMistakesRemaining() {
+                return document.getElementsByClassName("dot").length;
+            }
+            shuffleCards() {
+                let shuffledCards = [];
+                while(this.cards.length > 0) {
+                    let index = Math.floor(this.cards.length * Math.random())
+                    shuffledCards.push(this.cards.splice(index, 1)[0]);
+                }
+                this.cards = shuffledCards;
+            }
+            placeCards() {
+                for(let i = 0; i < this.cards.length; i++) {
+                    this.cards[i].place(this.cells[i]);
+                }
+            }
+            deselect() {
+                while(game.selectedCards.length > 0) {
+                    game.selectedCards[0].deselect();
+                }
+            }
+            //cells are the positions in the game element used to place cards by absolute positioning
+            createCells() {
+                let cells = [];
+                for(let row = 0; row < this.categories.length; row++) {
+                    for(let col = 0; col < this.categories[0].clues.length; col++) {
+                        cells.push(
+                            {
+                                left: col * (this.cardWidth + this.gap) + this.gap,
+                                top: row * (80 + this.gap),
+                                row: row,
+                                col: col,
+                                card: null
+                            }
+                        );
+                    }
+                }
+                return cells;
+            }
+            bounceCards(match) {
+                this.counter = this.selectedCards.length;
+                for(let card of this.selectedCards) {
+                    card.vy = -5;
+                }
+                game.timer = setInterval(game.selectedCards[0].bounce.bind(game.selectedCards[0]), 7, match);
+            }
+            jiggleCards() {
+                let i = 0
+                let jiggleAmplitude = 10;
+                this.timer = setInterval(function() {
+                    let j = i % game.sine.length;
+                    for(let card of game.selectedCards) {
+                        card.element.style.setProperty("left", card.cell.left + game.sine[j] * jiggleAmplitude + "px");
+                    }
+                    i++
+                    if(i > 2 * game.sine.length) {
+                        clearInterval(game.timer);
+                    }
+                }, 10);
+            }
+            moveSelectedCards() {
+                let matchedCategory = this.selectedCards[0].category;
+                //target selected cards to the highest available position
+                let row = this.matchedCategories.length;
+                //if this is the last row, just display the matched category
+                if(row == 3) {
+                    this.matchedCategories.push(matchedCategory);
+                    this.displayCategory(matchedCategory);
+                    return;
+                }
+                for(let i = 0; i < this.selectedCards.length; i++) {
+                    let card = this.selectedCards[i];
+                    let targetCell = this.cells.find(cell => cell.row == row && cell.col == i);
+                    //only target cells for cards that need to move
+                    if(card.cell != targetCell) {
+                        card.targetCell = targetCell;
+                    }
+                }
+                //mark all cards currently in the highest available position
+                let cardsToBeMoved = this.cards.filter(card => card.cell.row == row);
+                //eliminate cards from this array that will not need to be moved
+                cardsToBeMoved = cardsToBeMoved.filter(card => card.cell != card.targetCell);
+                let cardsToBeMovedToDifferentRow = cardsToBeMoved.filter(card => card.category != matchedCategory);
+                //mark all the holes that will occur when the matched cards are moved to their new row.
+                let cellsToFill = this.selectedCards.filter(card => card.cell.row != row).map(card => card.cell);
+                //target new cells to the cards to be moved to a different row
+                for(let i = 0; i < cardsToBeMovedToDifferentRow.length; i++) {
+                    let card = cardsToBeMovedToDifferentRow[i];
+                    let cell = cellsToFill[i];
+                    card.targetCell = cell;
+                }
+                //now only cards we have provided a target cell to should be moved
+                cardsToBeMoved = this.cards.filter(card => card.targetCell);
+                for(let card of cardsToBeMoved) {
+                    card.move(card == cardsToBeMoved[cardsToBeMoved.length - 1]);
+                }
+            }
+            displayCategory(category) {
+                let row = this.matchedCategories.length - 1;
+                //find the cards in this row
+                let cards = this.selectedCards;
+                //remove the cards from this row
+                for(let card of cards) {
+                    card.element.remove();
+                }
+                this.deselect();
+                //create a completion banner
+                let banner = document.createElement("div");
+                banner.setAttribute("class", "banner " + category.color);
+                let name = document.createElement("span");
+                name.setAttribute("class", "name");
+                name.textContent = category.name.toUpperCase();
+                let clues = document.createElement("span");
+                clues.setAttribute("class", "clues");
+                clues.textContent = category.clues.sort().join(", ").toUpperCase();
+                banner.appendChild(name);
+                banner.appendChild(clues);
+                this.element.appendChild(banner);
+                let y = row * (80 + game.gap);
+                let x = game.gap;
+                let width = 3 * (this.cardWidth + this.gap) + this.cardWidth;
+                banner.style.setProperty("top", y + "px");
+                banner.style.setProperty("left", x + "px");
+                banner.style.setProperty("width", width + "px");
+                let i = 0;
+                let amplitude = 7;
+                let timer = setInterval(function() {
+                    let sine = game.sine[i];
+                    banner.style.setProperty("top", y - amplitude * sine + "px");
+                    banner.style.setProperty("left", x - amplitude * sine + "px");
+                    banner.style.setProperty("width", width + 2 * amplitude * sine + "px");
+                    banner.style.setProperty("height", 80 + 2 * amplitude * sine + "px");
+                    i++;
+                    if(i > game.sine.length) {
+                        clearInterval(timer);
+                        banner.style.setProperty("top", y + "px");
+                        banner.style.setProperty("left", x + "px");
+                        banner.style.setProperty("width", width + "px");
+                        banner.style.setProperty("height", "80px");
+                    }
+                
+                }, 20)
+            }
+        }
+        class Card {
+            constructor(category, clue, game) {
+                this.category = category;
+                this.clue = clue;
+                this.game = game;
+                this.isSelected = false;
+                let div = document.createElement("div");
+                div.setAttribute("class", "card");
+                let span = document.createElement("span");
+                span.textContent = clue;
+                div.appendChild(span);
+                this.element = div;
+                div.card = this;
+                div.addEventListener("click", this.click, false);
+                this.element.style.setProperty("width", game.cardWidth + "px");
+                this.top = null;
+                this.left = null;
+                this.cell = null;
+                this.targetCell = null;
+                this.vy = -5;
+            }
+            click() {
+                let card = this.card;
+                let selectedCards = this.card.game.selectedCards;
+                if(card.isSelected) {
+                    card.deselect();
+                    if(selectedCards.length == 3) {
+                        card.game.submit.setAttribute("disabled", "");
+                    }
+                    return
+                }
+                if(selectedCards.length < 4) {
+                    card.select(selectedCards);
+                    if(selectedCards.length == 4) {
+                        card.game.submit.removeAttribute("disabled");
+                    }
+                }
+            }
+            select(selectedCards) {
+                if(selectedCards.length == 0) {
+                    this.game.deselectButton.removeAttribute("disabled");
+                }
+                selectedCards.push(this);
+                this.toggle();
+            }
+            deselect() {
+                let selectedCards = this.game.selectedCards;
+                this.game.submit.setAttribute("disabled", "")
+                selectedCards.splice(selectedCards.indexOf(this), 1);
+                this.toggle();
+            }
+            toggle() {
+                this.element.classList.toggle("selected");
+                this.isSelected = this.element.classList.contains("selected");
+            }
+            place(cell) {
+                this.game.element.appendChild(this.element);
+                this.element.style.setProperty("top", cell.top + "px");
+                this.element.style.setProperty("left", cell.left + "px");
+                cell.card = this;
+                this.cell = cell;
+                this.top = cell.top;
+                this.left = cell.left;
+            }
+            bounce(match) {
+                this.top = this.top + this.vy;
+                this.vy = this.vy + 0.25;
+                this.element.style.setProperty("top", this.top + "px");
+                if(this.top > this.cell.top) {
+                    this.top = this.cell.top;
+                    this.element.style.setProperty("top", this.cell.top + "px");
+                    clearInterval(game.timer);
+                    if(game.counter > 1) {
+                        game.counter--;
+                        game.timer = setInterval(game.selectedCards[game.selectedCards.length - game.counter].bounce.bind(game.selectedCards[game.selectedCards.length - game.counter]), 7, match);
+                        return;
+                    }
+                    if(match) {
+                        game.moveSelectedCards();
+                        return;
+                    }
+                    //if there was no match take away a dot
+                    document.getElementsByClassName("dot")[0].remove();
+                    //jiggle the cards
+                    game.jiggleCards();
+                    //if not all of the cards are from the same category
+                    let mistakes = this.game.getMistakesRemaining();
+                    //if there are no more mistakes remaining
+                    if(mistakes == 0) {
+                        //Show the answers
+                        return
+                    }
+                    //if there are mistakes remaining, indicate that the user made a mistake
+                }
+            }
+            move(lastCard) {
+                let xi = this.cell.left;
+                let xf = this.targetCell.left;
+                let yi = this.cell.top;
+                let yf = this.targetCell.top;
+                let duration = 1000;
+                let interval = 20;
+                let numberOfIntervals = duration / interval;
+                let dy = (yf - yi) / numberOfIntervals;
+                let dx = (xf - xi) / numberOfIntervals;
+                let card = this;
+                let timer = setInterval(function() {
+                    card.top = card.top + dy;
+                    card.element.style.setProperty("top", card.top + "px");
+                    card.left = card.left + dx;
+                    card.element.style.setProperty("left", card.left + "px");
+                    if(Math.abs(card.top - card.targetCell.top) <= Math.abs(dy) && Math.abs(card.left - card.targetCell.left) <= Math.abs(dx)) {
+                        clearInterval(timer);
+                        card.left = card.targetCell.left;
+                        card.element.style.setProperty("left", card.targetCell.left + "px");
+                        card.top = card.targetCell.top;
+                        card.element.style.setProperty("top", card.targetCell.top + "px");
+                        card.cell = card.targetCell;
+                        card.cell.card = card;
+                        card.targetCell = null;
+                        if(lastCard) {
+                            game.matchedCategories.push(card.category);
+                            card.game.displayCategory(card.category);
+                        }
+                    }
+                }, interval);
+            }
+        }
+        let game = new Game(document.getElementById("game"),
+            [
+                {
+                    name: "People in Nancy's Family",
+                    color: "green",
+                    clues: ["David", "Joan", "Barry", "Douglas"]
+                },
+                {
+                    name: "Things Nancy is Really Good At",
+                    color: "blue",
+                    clues: ["sewing", "knitting", "Spelling Bee", "Italian"]
+                },
+                {
+                    name: "Long-time Friends of Nancy",
+                    color: "yellow",
+                    clues: ["Kim", "Jacquie", "Catherine", "Emily"]
+                },
+                {
+                    name: "Streets Nancy has Lived on",
+                    color: "purple",
+                    clues: ["Bedell", "Magill", "Delaware", "Pemberton"]
+                }
+            ]);
+    </script>
+</body>
+</html>

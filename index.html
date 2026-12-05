@@ -12,18 +12,18 @@
             position: relative;
             margin: auto;
             width: 95%;
-            height: 350px;
+            height: 17.5em;
         }
         .card {
             position: absolute;
             display: flex;
             align-items: center;
             justify-content: center;
-            height: 80px;
-            border-radius: 6px;
+            height: 4em;
+            border-radius: 0.3em;
             background-color: rgb(237, 237, 226);
             font-weight: bold;
-            font-size: 20px;
+            font-size: 1em;
             cursor: pointer;
         }
         .selected {
@@ -41,11 +41,11 @@
             cursor: pointer;
         }
         #mistakes {
-            margin-top: 20px;
-            margin-bottom: 20px;
+            margin-top: 1em;
+            margin-bottom: 1em;
             display: flex;
             justify-content: center;
-            gap: 5px;
+            gap: 0.25em;
             color: rgb(90, 89, 78);
             font-family:Arial, Helvetica, sans-serif;
         }
@@ -65,11 +65,11 @@
             border: 1px solid black;
             border-radius: 9999px;
             /* Spacing & Styling */
-            padding: 12px 28px;
+            padding: 0.6em 1.4em;
             background-color: #ffffff;
             cursor: pointer;
-            margin-left: 5px;
-            margin-right: 5px;
+            margin-left: 0.25em;
+            margin-right: 0.25em;
         }
         button:disabled {
             cursor:text;
@@ -81,10 +81,10 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            height: 80px;
-            font-size: 20px;
+            height: 4em;
+            font-size: 1em;
             color: rgb(18, 18, 18);
-            gap: 5x;
+            gap: 0.25em;
         }
         .green {
             background-color: rgb(160, 195, 90);
@@ -124,8 +124,8 @@
         class Game {
             constructor(element, categories) {
                 this.element = element;
-                let width = element.getBoundingClientRect().width;
-                this.gap = 10
+                let width = getRectInEm(element).width;
+                this.gap = 0.5
                 this.cardWidth = (width - 5 * this.gap) / 4;
                 this.categories = categories;
                 this.matchedCategories = [];
@@ -196,7 +196,7 @@
                         cells.push(
                             {
                                 left: col * (this.cardWidth + this.gap) + this.gap,
-                                top: row * (80 + this.gap),
+                                top: row * (4 + this.gap),
                                 row: row,
                                 col: col,
                                 card: null
@@ -209,17 +209,17 @@
             bounceCards(match) {
                 this.counter = this.selectedCards.length;
                 for(let card of this.selectedCards) {
-                    card.vy = -5;
+                    card.vy = -0.5;
                 }
                 game.timer = setInterval(game.selectedCards[0].bounce.bind(game.selectedCards[0]), 7, match);
             }
             jiggleCards() {
                 let i = 0
-                let jiggleAmplitude = 10;
+                let jiggleAmplitude = 0.75;
                 this.timer = setInterval(function() {
                     let j = i % game.sine.length;
                     for(let card of game.selectedCards) {
-                        card.element.style.setProperty("left", card.cell.left + game.sine[j] * jiggleAmplitude + "px");
+                        card.element.style.setProperty("left", card.cell.left + game.sine[j] * jiggleAmplitude + "em");
                     }
                     i++
                     if(i > 2 * game.sine.length) {
@@ -285,27 +285,27 @@
                 banner.appendChild(name);
                 banner.appendChild(clues);
                 this.element.appendChild(banner);
-                let y = row * (80 + game.gap);
+                let y = row * (4 + game.gap);
                 let x = game.gap;
                 let width = 3 * (this.cardWidth + this.gap) + this.cardWidth;
-                banner.style.setProperty("top", y + "px");
-                banner.style.setProperty("left", x + "px");
-                banner.style.setProperty("width", width + "px");
+                banner.style.setProperty("top", y + "em");
+                banner.style.setProperty("left", x + "em");
+                banner.style.setProperty("width", width + "em");
                 let i = 0;
-                let amplitude = 7;
+                let amplitude = 0.25;
                 let timer = setInterval(function() {
                     let sine = game.sine[i];
-                    banner.style.setProperty("top", y - amplitude * sine + "px");
-                    banner.style.setProperty("left", x - amplitude * sine + "px");
-                    banner.style.setProperty("width", width + 2 * amplitude * sine + "px");
-                    banner.style.setProperty("height", 80 + 2 * amplitude * sine + "px");
+                    banner.style.setProperty("top", y - amplitude * sine + "em");
+                    banner.style.setProperty("left", x - amplitude * sine + "em");
+                    banner.style.setProperty("width", width + 2 * amplitude * sine + "em");
+                    banner.style.setProperty("height", 4 + 2 * amplitude * sine + "em");
                     i++;
                     if(i > game.sine.length) {
                         clearInterval(timer);
-                        banner.style.setProperty("top", y + "px");
-                        banner.style.setProperty("left", x + "px");
-                        banner.style.setProperty("width", width + "px");
-                        banner.style.setProperty("height", "80px");
+                        banner.style.setProperty("top", y + "em");
+                        banner.style.setProperty("left", x + "em");
+                        banner.style.setProperty("width", width + "em");
+                        banner.style.setProperty("height", "4em");
                     }
                 
                 }, 20)
@@ -325,12 +325,12 @@
                 this.element = div;
                 div.card = this;
                 div.addEventListener("click", this.click, false);
-                this.element.style.setProperty("width", game.cardWidth + "px");
+                this.element.style.setProperty("width", game.cardWidth + "em");
                 this.top = null;
                 this.left = null;
                 this.cell = null;
                 this.targetCell = null;
-                this.vy = -5;
+                this.vy = -0.5;
             }
             click() {
                 let card = this.card;
@@ -368,8 +368,8 @@
             }
             place(cell) {
                 this.game.element.appendChild(this.element);
-                this.element.style.setProperty("top", cell.top + "px");
-                this.element.style.setProperty("left", cell.left + "px");
+                this.element.style.setProperty("top", cell.top + "em");
+                this.element.style.setProperty("left", cell.left + "em");
                 cell.card = this;
                 this.cell = cell;
                 this.top = cell.top;
@@ -377,11 +377,11 @@
             }
             bounce(match) {
                 this.top = this.top + this.vy;
-                this.vy = this.vy + 0.25;
-                this.element.style.setProperty("top", this.top + "px");
+                this.vy = this.vy + 0.05;
+                this.element.style.setProperty("top", this.top + "em");
                 if(this.top > this.cell.top) {
                     this.top = this.cell.top;
-                    this.element.style.setProperty("top", this.cell.top + "px");
+                    this.element.style.setProperty("top", this.cell.top + "em");
                     clearInterval(game.timer);
                     if(game.counter > 1) {
                         game.counter--;
@@ -411,7 +411,7 @@
                 let xf = this.targetCell.left;
                 let yi = this.cell.top;
                 let yf = this.targetCell.top;
-                let duration = 1000;
+                let duration = 500;
                 let interval = 20;
                 let numberOfIntervals = duration / interval;
                 let dy = (yf - yi) / numberOfIntervals;
@@ -419,15 +419,15 @@
                 let card = this;
                 let timer = setInterval(function() {
                     card.top = card.top + dy;
-                    card.element.style.setProperty("top", card.top + "px");
+                    card.element.style.setProperty("top", card.top + "em");
                     card.left = card.left + dx;
-                    card.element.style.setProperty("left", card.left + "px");
+                    card.element.style.setProperty("left", card.left + "em");
                     if(Math.abs(card.top - card.targetCell.top) <= Math.abs(dy) && Math.abs(card.left - card.targetCell.left) <= Math.abs(dx)) {
                         clearInterval(timer);
                         card.left = card.targetCell.left;
-                        card.element.style.setProperty("left", card.targetCell.left + "px");
+                        card.element.style.setProperty("left", card.targetCell.left + "em");
                         card.top = card.targetCell.top;
-                        card.element.style.setProperty("top", card.targetCell.top + "px");
+                        card.element.style.setProperty("top", card.targetCell.top + "em");
                         card.cell = card.targetCell;
                         card.cell.card = card;
                         card.targetCell = null;
@@ -462,6 +462,24 @@
                     clues: ["Bedell", "Magill", "Delaware", "Pemberton"]
                 }
             ]);
+            function getRectInEm(element) {
+                // 1. Get the dimensions in pixels
+                const rect = element.getBoundingClientRect();
+                
+                // 2. Get the element's computed font-size in pixels (returns a string like "16px")
+                const computedFontSize = window.getComputedStyle(element).fontSize;
+                const fontSizePx = parseFloat(computedFontSize);
+
+                // 3. Divide pixel values by the font-size
+                return {
+                    width: rect.width / fontSizePx,
+                    height: rect.height / fontSizePx,
+                    top: rect.top / fontSizePx,
+                    left: rect.left / fontSizePx,
+                    right: rect.right / fontSizePx,
+                    bottom: rect.bottom / fontSizePx
+                };
+}
     </script>
 </body>
 </html>

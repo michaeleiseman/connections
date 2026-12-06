@@ -108,6 +108,16 @@
         .clues {
             font-size: 1.25em;
         }
+        #oneAway {
+            background-color: black;
+            color: white;
+            font-size: 1.25em;
+            padding: 0.5em;
+            opacity: 0;
+            position: absolute;
+            left: 75%;
+            top: 5%;
+        }
     </style>
 </head>
 <body>
@@ -127,6 +137,7 @@
         <button disabled>Deselect All</button>
         <button disabled>Submit</button>
     </div>
+    <span id="oneAway">One away!</span>
     <script>
         class Game {
             constructor(element, categories) {
@@ -278,7 +289,7 @@
             displayCategory(category) {
                 let row = this.matchedCategories.length - 1;
                 //find the cards in this row
-                let cards = this.selectedCards;
+                let cards = category.cards;
                 //remove the cards from this row
                 for(let card of cards) {
                     card.element.remove();
@@ -342,6 +353,7 @@
                 this.top = null;
                 this.left = null;
                 this.cell = null;
+                category.cards.push(this);
                 this.targetCell = null;
                 this.vy = -0.3;
             }
@@ -375,6 +387,9 @@
                 this.game.submit.setAttribute("disabled", "")
                 selectedCards.splice(selectedCards.indexOf(this), 1);
                 this.toggle();
+                if(this.game.selectedCards.length == 0) {
+                    this.game.deselectButton.setAttribute("disabled", "");
+                }
             }
             toggle() {
                 this.element.classList.toggle("selected");
@@ -417,9 +432,39 @@
                     //if there are no more mistakes remaining
                     if(mistakes == 0) {
                         //Show the answers
+                        let unmatchedCategories = this.game.categories.filter(category => !this.game.matchedCategories.includes(category));
+                        for (let category of unmatchedCategories) {
+                            this.game.matchedCategories.push(category);
+                            this.game.displayCategory(category);
+                        }
                         return
                     }
                     //if there are mistakes remaining, indicate that the user made a mistake
+                    let time = 0;
+                    let interval = 20;
+                    let rampUpTime = 1000;
+                    let holdTime = 1000;
+                    let fadeTime = 1000;
+                    let oneAway = document.getElementById("oneAway");
+                    let timer = setInterval(function() {
+                        time = time + interval;
+                        if(time < rampUpTime) {
+                            let opacity = Number(oneAway.style.getPropertyValue("opacity"));
+                            opacity = opacity + interval / rampUpTime;
+                            oneAway.style.setProperty("opacity", opacity);
+                            return;
+                        }
+                        if(time > rampUpTime + holdTime) {
+                            let opacity = Number(oneAway.style.getPropertyValue("opacity"));
+                            opacity = opacity - interval / fadeTime;
+                            oneAway.style.setProperty("opacity", opacity);
+                        }
+                        if(time > rampUpTime + holdTime + fadeTime) {
+                            clearInterval(timer);
+                            oneAway.style.setProperty("opacity", "0");
+                        }
+                    }, interval)
+                    
                 }
             }
             move(isLastCard, matchedCategory) {
@@ -460,22 +505,26 @@
                 {
                     name: "People in Nancy's Family",
                     color: "green",
-                    clues: ["David", "Joan", "Barry", "Douglas"]
+                    clues: ["David", "Joan", "Barry", "Douglas"],
+                    cards: []
                 },
                 {
                     name: "Things Nancy is Really Good At",
                     color: "blue",
-                    clues: ["sewing", "knitting", "Spelling Bee", "Italian"]
+                    clues: ["sewing", "knitting", "Spelling Bee", "Italian"],
+                    cards: []
                 },
                 {
                     name: "Long-time Friends of Nancy",
                     color: "yellow",
-                    clues: ["Kim", "Jacquie", "Catherine", "Emily"]
+                    clues: ["Kim", "Jacquie", "Catherine", "Emily"],
+                    cards: []
                 },
                 {
                     name: "Streets Nancy has Lived on",
                     color: "purple",
-                    clues: ["Bedell", "Magill", "Delaware", "Pemberton"]
+                    clues: ["Bedell", "Magill", "Delaware", "Pemberton"],
+                    cards: []
                 }
             ]);
             function getRectInEm(element) {

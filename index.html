@@ -267,7 +267,7 @@
                 //now only cards we have provided a target cell to should be moved
                 cardsToBeMoved = this.cards.filter(card => card.targetCell);
                 for(let card of cardsToBeMoved) {
-                    card.move(card == cardsToBeMoved[cardsToBeMoved.length - 1]);
+                    card.move(card == cardsToBeMoved[cardsToBeMoved.length - 1], matchedCategory);
                 }
             }
             displayCategory(category) {
@@ -417,7 +417,7 @@
                     //if there are mistakes remaining, indicate that the user made a mistake
                 }
             }
-            move(isLastCard) {
+            move(isLastCard, matchedCategory) {
                 let xi = this.cell.left;
                 let xf = this.targetCell.left;
                 let yi = this.cell.top;
@@ -443,8 +443,8 @@
                         card.cell.card = card;
                         card.targetCell = null;
                         if(isLastCard) {
-                            game.matchedCategories.push(card.category);
-                            card.game.displayCategory(card.category);
+                            game.matchedCategories.push(matchedCategory);
+                            card.game.displayCategory(matchedCategory);
                         }
                     }
                 }, interval);

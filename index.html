@@ -71,6 +71,7 @@
             cursor: pointer;
             margin-left: 0.25em;
             margin-right: 0.25em;
+            font-size: 1em;
         }
         button:disabled {
             cursor:text;
@@ -143,10 +144,12 @@
                 this.selectedCards = [];
                 this.deselectButton = document.getElementsByTagName("button")[0];
                 this.deselectButton.game = this;
-                this.deselectButton.addEventListener("click", this.deselect, false);
+                this.deselectButton.addEventListener("mouseup", this.deselect, false);
+                this.deselectButton.addEventListener("touchend", this.deselect, false);
                 this.submit = document.getElementsByTagName("button")[1];
                 this.submit.game = this;
-                this.submit.addEventListener("click", this.enter, false);
+                this.submit.addEventListener("mouseup", this.enter, false);
+                this.submit.addEventListener("touchend", this.enter, false);
                 this.counter = null;
                 this.timer = null;
                 this.sine = [0, 0.309, 0.588, 0.809, 0.951, 1, 0.951, 0.809, 0.588, 0.309, 0, -0.309, -0.588, -0.809, -0.951, -1, -0.951, -0.809, -0.588, -0.309];
@@ -322,12 +325,13 @@
                 div.setAttribute("class", "card");
                 let span = document.createElement("span");
                 span.textContent = clue;
-                this.fontSize = 2 - Math.max(6, mostCharacters(clue)) / 6;
+                this.fontSize = 2 - Math.max(6, mostCharacters(clue)) / 8;
                 span.style.setProperty("font-size", this.fontSize + "em");
                 div.appendChild(span);
                 this.element = div;
                 div.card = this;
-                div.addEventListener("click", this.click, false);
+                div.addEventListener("mouseup", this.click, false);
+                div.addEventListener("touchend", this.click, false);
                 this.element.style.setProperty("width", game.cardWidth + "em");
                 this.top = null;
                 this.left = null;

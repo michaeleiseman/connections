@@ -144,17 +144,16 @@
                 this.selectedCards = [];
                 this.deselectButton = document.getElementsByTagName("button")[0];
                 this.deselectButton.game = this;
-                this.deselectButton.addEventListener("mouseup", this.deselect, false);
-                this.deselectButton.addEventListener("touchend", this.deselect, false);
+                this.deselectButton.addEventListener("pointerdown", this.deselect, false);
                 this.submit = document.getElementsByTagName("button")[1];
                 this.submit.game = this;
-                this.submit.addEventListener("mouseup", this.enter, false);
-                this.submit.addEventListener("touchend", this.enter, false);
+                this.submit.addEventListener("pointerdown", this.enter, false);
                 this.counter = null;
                 this.timer = null;
                 this.sine = [0, 0.309, 0.588, 0.809, 0.951, 1, 0.951, 0.809, 0.588, 0.309, 0, -0.309, -0.588, -0.809, -0.951, -1, -0.951, -0.809, -0.588, -0.309];
             }
-            enter() {
+            enter(event) {
+                event.preventDefault();
                 let selectedCards = this.game.selectedCards;
                 let categories = selectedCards.map(card => card.category.name);
                 //sort the cards from left to right and top to bottom
@@ -187,7 +186,10 @@
                     this.cards[i].place(this.cells[i]);
                 }
             }
-            deselect() {
+            deselect(event) {
+                if(event) {
+                    event.preventDefault();
+                }
                 while(game.selectedCards.length > 0) {
                     game.selectedCards[0].deselect();
                 }
@@ -213,7 +215,7 @@
             bounceCards(match) {
                 this.counter = this.selectedCards.length;
                 for(let card of this.selectedCards) {
-                    card.vy = -0.5;
+                    card.vy = -0.3;
                 }
                 game.timer = setInterval(game.selectedCards[0].bounce.bind(game.selectedCards[0]), 7, match);
             }
@@ -330,16 +332,16 @@
                 div.appendChild(span);
                 this.element = div;
                 div.card = this;
-                div.addEventListener("mouseup", this.click, false);
-                div.addEventListener("touchend", this.click, false);
+                div.addEventListener("pointerdown", this.click, false);
                 this.element.style.setProperty("width", game.cardWidth + "em");
                 this.top = null;
                 this.left = null;
                 this.cell = null;
                 this.targetCell = null;
-                this.vy = -0.5;
+                this.vy = -0.3;
             }
-            click() {
+            click(event) {
+                event.preventDefault();
                 let card = this.card;
                 let selectedCards = this.card.game.selectedCards;
                 if(card.isSelected) {
@@ -384,17 +386,19 @@
             }
             bounce(match) {
                 this.top = this.top + this.vy;
-                this.vy = this.vy + 0.05;
+                this.vy = this.vy + 0.02;
                 this.element.style.setProperty("top", this.top + "em");
                 if(this.top > this.cell.top) {
                     this.top = this.cell.top;
                     this.element.style.setProperty("top", this.cell.top + "em");
                     clearInterval(game.timer);
+                    //if we have not mad it through all of the selected cards
                     if(game.counter > 1) {
                         game.counter--;
                         game.timer = setInterval(game.selectedCards[game.selectedCards.length - game.counter].bounce.bind(game.selectedCards[game.selectedCards.length - game.counter]), 7, match);
                         return;
                     }
+                    //if all of the selected cards are in the same category
                     if(match) {
                         game.moveSelectedCards();
                         return;

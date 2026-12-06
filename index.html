@@ -13,14 +13,14 @@
             position: relative;
             margin: auto;
             width: 100%;
-            height: 17.5em;
+            height: 25.5em;
         }
         .card {
             position: absolute;
             display: flex;
             align-items: center;
             justify-content: center;
-            height: 4em;
+            height: 6em;
             border-radius: 0.3em;
             background-color: rgb(237, 237, 226);
             font-weight: bold;
@@ -42,8 +42,8 @@
             cursor: pointer;
         }
         #mistakes {
-            margin-top: 1em;
-            margin-bottom: 1em;
+            margin-top: 2em;
+            margin-bottom: 2em;
             display: flex;
             justify-content: center;
             gap: 0.25em;
@@ -71,7 +71,7 @@
             cursor: pointer;
             margin-left: 0.25em;
             margin-right: 0.25em;
-            font-size: 1em;
+            font-size: 1.5em;
         }
         button:disabled {
             cursor:text;
@@ -202,7 +202,7 @@
                         cells.push(
                             {
                                 left: col * (this.cardWidth + this.gap) + this.gap,
-                                top: row * (4 + this.gap),
+                                top: row * (6 + this.gap),
                                 row: row,
                                 col: col,
                                 card: null
@@ -291,7 +291,7 @@
                 banner.appendChild(name);
                 banner.appendChild(clues);
                 this.element.appendChild(banner);
-                let y = row * (4 + game.gap);
+                let y = row * (6 + game.gap);
                 let x = game.gap;
                 let width = 3 * (this.cardWidth + this.gap) + this.cardWidth;
                 banner.style.setProperty("top", y + "em");
@@ -304,7 +304,7 @@
                     banner.style.setProperty("top", y - amplitude * sine + "em");
                     banner.style.setProperty("left", x - amplitude * sine + "em");
                     banner.style.setProperty("width", width + 2 * amplitude * sine + "em");
-                    banner.style.setProperty("height", 4 + 2 * amplitude * sine + "em");
+                    banner.style.setProperty("height", 6 + 2 * amplitude * sine + "em");
                     i++;
                     if(i > game.sine.length) {
                         clearInterval(timer);
@@ -417,7 +417,7 @@
                     //if there are mistakes remaining, indicate that the user made a mistake
                 }
             }
-            move(lastCard) {
+            move(isLastCard) {
                 let xi = this.cell.left;
                 let xf = this.targetCell.left;
                 let yi = this.cell.top;
@@ -442,7 +442,7 @@
                         card.cell = card.targetCell;
                         card.cell.card = card;
                         card.targetCell = null;
-                        if(lastCard) {
+                        if(isLastCard) {
                             game.matchedCategories.push(card.category);
                             card.game.displayCategory(card.category);
                         }

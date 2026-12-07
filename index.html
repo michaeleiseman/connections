@@ -108,7 +108,7 @@
         .clues {
             font-size: 1.25em;
         }
-        #oneAway {
+        #toast {
             background-color: black;
             color: white;
             font-size: 1.25em;
@@ -137,7 +137,7 @@
         <button disabled>Deselect All</button>
         <button disabled>Submit</button>
     </div>
-    <span id="oneAway">One away!</span>
+    <span id="toast"></span>
     <script>
         class Game {
             constructor(element, categories) {
@@ -253,12 +253,11 @@
                 let matchedCategory = this.selectedCards[0].category;
                 //target selected cards to the highest available position
                 let row = this.matchedCategories.length;
-                //if this is the last row, just display the matched category
-                if(row == 3) {
-                    this.matchedCategories.push(matchedCategory);
-                    this.displayCategory(matchedCategory);
-                    return;
-                }
+                // //if this is the last row, just display the matched category
+                // if(row == 3) {
+                //     this.displayCategory(matchedCategory);
+                //     return;
+                // }
                 for(let i = 0; i < this.selectedCards.length; i++) {
                     let card = this.selectedCards[i];
                     let targetCell = this.cells.find(cell => cell.row == row && cell.col == i);
@@ -282,11 +281,17 @@
                 }
                 //now only cards we have provided a target cell to should be moved
                 cardsToBeMoved = this.cards.filter(card => card.targetCell);
-                for(let card of cardsToBeMoved) {
-                    card.move(card == cardsToBeMoved[cardsToBeMoved.length - 1], matchedCategory);
+                if(cardsToBeMoved.length > 0) {
+                    for(let card of cardsToBeMoved) {
+                        card.move(card == cardsToBeMoved[cardsToBeMoved.length - 1], matchedCategory);
+                    }
+                    return
                 }
+                //since none of the cards need to be moved just display the category
+                this.displayCategory(matchedCategory);
             }
             displayCategory(category) {
+                this.matchedCategories.push(category);
                 let row = this.matchedCategories.length - 1;
                 //find the cards in this row
                 let cards = category.cards;
@@ -330,7 +335,42 @@
                         banner.style.setProperty("height", "6em");
                     }
                 
-                }, 20)
+                }, 20);
+                if(this.matchedCategories.length == 4) {
+                    this.showToast(this.getMistakesRemaining());
+                }
+            }
+            showToast(mistakesRemaining) {
+                    let text = "One away!"
+                    let praise = ["You did it", "Good", "Great", "Perfect"];
+                    if(mistakesRemaining) {
+                        text = praise[mistakesRemaining - 1]
+                    }
+                    let toast = document.getElementById("toast");
+                    toast.textContent = text;
+                    let time = 0;
+                    let interval = 20;
+                    let rampUpTime = 1000;
+                    let holdTime = 1000;
+                    let fadeTime = 1000;
+                    let timer = setInterval(function() {
+                        time = time + interval;
+                        if(time < rampUpTime) {
+                            let opacity = Number(toast.style.getPropertyValue("opacity"));
+                            opacity = opacity + interval / rampUpTime;
+                            toast.style.setProperty("opacity", opacity);
+                            return;
+                        }
+                        if(time > rampUpTime + holdTime) {
+                            let opacity = Number(toast.style.getPropertyValue("opacity"));
+                            opacity = opacity - interval / fadeTime;
+                            toast.style.setProperty("opacity", opacity);
+                        }
+                        if(time > rampUpTime + holdTime + fadeTime) {
+                            clearInterval(timer);
+                            toast.style.setProperty("opacity", "0");
+                        }
+                    }, interval)
             }
         }
         class Card {
@@ -439,32 +479,8 @@
                         }
                         return
                     }
-                    //if there are mistakes remaining, indicate that the user made a mistake
-                    let time = 0;
-                    let interval = 20;
-                    let rampUpTime = 1000;
-                    let holdTime = 1000;
-                    let fadeTime = 1000;
-                    let oneAway = document.getElementById("oneAway");
-                    let timer = setInterval(function() {
-                        time = time + interval;
-                        if(time < rampUpTime) {
-                            let opacity = Number(oneAway.style.getPropertyValue("opacity"));
-                            opacity = opacity + interval / rampUpTime;
-                            oneAway.style.setProperty("opacity", opacity);
-                            return;
-                        }
-                        if(time > rampUpTime + holdTime) {
-                            let opacity = Number(oneAway.style.getPropertyValue("opacity"));
-                            opacity = opacity - interval / fadeTime;
-                            oneAway.style.setProperty("opacity", opacity);
-                        }
-                        if(time > rampUpTime + holdTime + fadeTime) {
-                            clearInterval(timer);
-                            oneAway.style.setProperty("opacity", "0");
-                        }
-                    }, interval)
-                    
+                    //since there are mistakes remaining, indicate that the user made a mistake
+                    game.showToast(false);
                 }
             }
             move(isLastCard, matchedCategory) {
@@ -493,7 +509,6 @@
                         card.cell.card = card;
                         card.targetCell = null;
                         if(isLastCard) {
-                            game.matchedCategories.push(matchedCategory);
                             card.game.displayCategory(matchedCategory);
                         }
                     }

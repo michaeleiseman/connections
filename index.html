@@ -160,10 +160,8 @@
                 this.selectedCards = [];
                 this.deselectButton = document.getElementsByTagName("button")[0];
                 this.deselectButton.game = this;
-                this.deselectButton.addEventListener("pointerdown", this.deselect, false);
                 this.submit = document.getElementsByTagName("button")[1];
                 this.submit.game = this;
-                this.submit.addEventListener("pointerdown", this.enter, false);
                 this.counter = null;
                 this.timer = null;
                 this.sine = [0, 0.309, 0.588, 0.809, 0.951, 1, 0.951, 0.809, 0.588, 0.309, 0, -0.309, -0.588, -0.809, -0.951, -1, -0.951, -0.809, -0.588, -0.309];
@@ -227,6 +225,26 @@
                     }
                 }
                 return cells;
+            }
+            resize() {
+                let width = getRectInEm(game.element).width;
+                game.cardWidth = (width - 5 * game.gap) / 4;
+                for(let row = 0; row < game.categories.length; row++) {
+                    for(let col = 0; col < game.categories[0].clues.length; col++) {
+                        let cell = game.cells[4 * row + col];
+                        cell.left = col * (game.cardWidth + game.gap) + game.gap;
+                        cell.card.left = cell.left;
+                        cell.card.element.style.setProperty("left", cell.card.left + "em");
+                        cell.top = row * (6 + game.gap);
+                        cell.card.top = cell.top;
+                        cell.card.element.style.setProperty("top", cell.card.top + "em");
+                        cell.card.element.style.setProperty("width", game.cardWidth + "em");
+                    }
+                }
+                width = 3 * (game.cardWidth + game.gap) + game.cardWidth
+                for(let banner of document.getElementsByClassName("banner")) {
+                    banner.style.setProperty("width", width + "em");
+                }
             }
             bounceCards(match) {
                 this.counter = this.selectedCards.length;
@@ -418,17 +436,25 @@
             select(selectedCards) {
                 if(selectedCards.length == 0) {
                     this.game.deselectButton.removeAttribute("disabled");
+                    this.game.deselectButton.addEventListener("pointerdown", this.game.deselect, false);
                 }
                 selectedCards.push(this);
+                if(selectedCards.length == 4) {
+                    this.game.submit.addEventListener("pointerdown", this.game.enter, false);
+                }
                 this.toggle();
             }
             deselect() {
                 let selectedCards = this.game.selectedCards;
                 this.game.submit.setAttribute("disabled", "")
                 selectedCards.splice(selectedCards.indexOf(this), 1);
+                if(this.game.selectedCards.length == 3) {
+                    this.game.submit.removeEventListener("pointerdown", this.game.enter, false);
+                }
                 this.toggle();
                 if(this.game.selectedCards.length == 0) {
                     this.game.deselectButton.setAttribute("disabled", "");
+                    this.game.deselectButton.removeEventListener("pointerdown", this.game.deselect, false);
                 }
             }
             toggle() {
@@ -515,7 +541,10 @@
                 }, interval);
             }
         }
-        let game = new Game(document.getElementById("game"),
+        window.addEventListener('load', startGame, false);
+        let game = null;
+        function startGame() {
+            game = new Game(document.getElementById("game"),
             [
                 {
                     name: "People in Nancy's Family",
@@ -542,23 +571,26 @@
                     cards: []
                 }
             ]);
-            function getRectInEm(element) {
-                // 1. Get the dimensions in pixels
-                const rect = element.getBoundingClientRect();
-                
-                // 2. Get the element's computed font-size in pixels (returns a string like "16px")
-                const computedFontSize = window.getComputedStyle(element).fontSize;
-                const fontSizePx = parseFloat(computedFontSize);
+            window.addEventListener('resize', game.resize, false);
+        }
+        
+        function getRectInEm(element) {
+            // 1. Get the dimensions in pixels
+            const rect = element.getBoundingClientRect();
+            
+            // 2. Get the element's computed font-size in pixels (returns a string like "16px")
+            const computedFontSize = window.getComputedStyle(element).fontSize;
+            const fontSizePx = parseFloat(computedFontSize);
 
-                // 3. Divide pixel values by the font-size
-                return {
-                    width: rect.width / fontSizePx,
-                    height: rect.height / fontSizePx,
-                    top: rect.top / fontSizePx,
-                    left: rect.left / fontSizePx,
-                    right: rect.right / fontSizePx,
-                    bottom: rect.bottom / fontSizePx
-                };
+            // 3. Divide pixel values by the font-size
+            return {
+                width: rect.width / fontSizePx,
+                height: rect.height / fontSizePx,
+                top: rect.top / fontSizePx,
+                left: rect.left / fontSizePx,
+                right: rect.right / fontSizePx,
+                bottom: rect.bottom / fontSizePx
+            };
         }
         function mostCharacters(text) {
             let array = text.split(" ")

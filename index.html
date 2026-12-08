@@ -30,6 +30,15 @@
             font-weight: bold;
             font-size: 1em;
             cursor: pointer;
+            /* Removes the blue/gray flash on tap in mobile Chrome and Safari */
+            -webkit-tap-highlight-color: transparent;
+            
+            /* Prevents the browser from highlighting/selecting the text */
+            user-select: none;
+            -webkit-user-select: none; /* Safari/older WebKit support */
+            
+            /* Prevents browser touch gestures like pull-to-refresh or double-tap zoom */
+            touch-action: manipulation; 
         }
         .selected {
             background-color: black;
@@ -78,6 +87,15 @@
             margin-left: 0.25em;
             margin-right: 0.25em;
             font-size: 1.25em;
+            /* Removes the blue/gray flash on tap in mobile Chrome and Safari */
+            -webkit-tap-highlight-color: transparent;
+            
+            /* Prevents the browser from highlighting/selecting the text */
+            user-select: none;
+            -webkit-user-select: none; /* Safari/older WebKit support */
+            
+            /* Prevents browser touch gestures like pull-to-refresh or double-tap zoom */
+            touch-action: manipulation; 
         }
         button:disabled {
             cursor:text;

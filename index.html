@@ -38,11 +38,37 @@
             -webkit-user-select: none; /* Safari/older WebKit support */
             
             /* Prevents browser touch gestures like pull-to-refresh or double-tap zoom */
-            touch-action: manipulation; 
+            touch-action: manipulation;
+            animation-name: deselect;
+            animation-duration: 0.5s;
+            animation-fill-mode: forwards;
         }
         .selected {
             background-color: black;
             color: white;
+            animation-name: select;
+            animation-duration: 0.5s;
+            animation-fill-mode: forwards;
+        }
+         @keyframes select {
+            from {
+                background-color: rgb(237, 237, 226);
+                color: black;
+            }
+            to {
+                background-color: black;
+                color: white
+            }
+        }
+        @keyframes deselect {
+            from {
+                background-color: black;
+                color: white;
+            }
+            to {
+                background-color: rgb(237, 237, 226);
+                color: black;
+            }
         }
         p {
             text-align: center;

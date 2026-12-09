@@ -11,13 +11,15 @@
         }
         body {
             margin: 0px;
-            font-size: 36px;
+            font-size: clamp(18px, 4vw, 36px);
         }
         #game {
             position: relative;
-            margin: auto;
+            margin: 0 auto;
             width: 100%;
+            max-width: 900px;
             height: 25.5em;
+            box-sizing: border-box;
         }
         .card {
             position: absolute;
@@ -82,14 +84,14 @@
             cursor: pointer;
         }
         #mistakes {
-            margin-top: 2em;
-            margin-bottom: 2em;
+            margin-top: 1em;
+            margin-bottom: 1em;
             display: flex;
             justify-content: center;
             gap: 0.25em;
             color: rgb(90, 89, 78);
             font-family:Arial, Helvetica, sans-serif;
-            font-size: 1.25em
+            font-size: clamp(16px, 4vw, 24px);
         }
         .dot {
             display: inline-block;
@@ -101,6 +103,8 @@
         #submit {
             display: flex;
             justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
         }
         button {
             /* Border & Pill Shape */
@@ -112,7 +116,7 @@
             cursor: pointer;
             margin-left: 0.25em;
             margin-right: 0.25em;
-            font-size: 1.25em;
+            font-size: clamp(16px, 4vw, 24px);
             /* Removes the blue/gray flash on tap in mobile Chrome and Safari */
             -webkit-tap-highlight-color: transparent;
             

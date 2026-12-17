@@ -111,11 +111,11 @@
             border: 1px solid black;
             border-radius: 9999px;
             /* Spacing & Styling */
-            padding: 0.6em 1.4em;
+            padding: 0.4em 1em;
             background-color: #ffffff;
             cursor: pointer;
-            margin-left: 0.25em;
-            margin-right: 0.25em;
+            margin-left: 0.2em;
+            margin-right: 0.2em;
             font-size: clamp(24px, 4vw, 36px);
             /* Removes the blue/gray flash on tap in mobile Chrome and Safari */
             -webkit-tap-highlight-color: transparent;
@@ -186,6 +186,7 @@
         </div>
     </div>
     <div id="submit">
+         <button>Shuffle</button>
         <button disabled>Deselect All</button>
         <button disabled>Submit</button>
     </div>
@@ -207,12 +208,15 @@
                     }
                 }
                 this.cells = this.createCells();
-                this.shuffleCards();
+                this.cards = this.shuffleCards();
                 this.placeCards();
+                this.shuffleButton = document.getElementsByTagName("button")[0];
+                this.shuffleButton.game = this;
+                this.shuffleButton.addEventListener("click", this.shuffle, false);
                 this.selectedCards = [];
-                this.deselectButton = document.getElementsByTagName("button")[0];
+                this.deselectButton = document.getElementsByTagName("button")[1];
                 this.deselectButton.game = this;
-                this.submit = document.getElementsByTagName("button")[1];
+                this.submit = document.getElementsByTagName("button")[2];
                 this.submit.game = this;
                 this.counter = null;
                 this.timer = null;
@@ -239,17 +243,31 @@
             getMistakesRemaining() {
                 return document.getElementsByClassName("dot").length;
             }
+            //This randomizes the cards
             shuffleCards() {
                 let shuffledCards = [];
                 while(this.cards.length > 0) {
                     let index = Math.floor(this.cards.length * Math.random())
                     shuffledCards.push(this.cards.splice(index, 1)[0]);
                 }
-                this.cards = shuffledCards;
+                return shuffledCards;
+            }
+            //This reshuffles the cards when the user presses the shuffle button
+            shuffle() {
+                game.cards = game.shuffleCards();
+                game.placeCards();
             }
             placeCards() {
                 for(let i = 0; i < this.cards.length; i++) {
                     this.cards[i].place(this.cells[i]);
+                }
+            }
+            removeCards(category) {
+                this.cards = this.cards.filter(card => card.category != category);
+            }
+            removeCells(category) {
+                for(let card of category.cards) {
+                    this.cells.splice(this.cells.indexOf(card.cell), 1);
                 }
             }
             deselect(event) {
@@ -319,7 +337,7 @@
                     }
                 }, 10);
             }
-            moveSelectedCards() {
+            selectCardsToMove() {
                 let matchedCategory = this.selectedCards[0].category;
                 //target selected cards to the highest available position
                 let row = this.matchedCategories.length;
@@ -403,11 +421,14 @@
                         banner.style.setProperty("left", x + "em");
                         banner.style.setProperty("width", width + "em");
                         banner.style.setProperty("height", "6em");
+                        game.removeCells(category);
+                        game.removeCards(category);
                     }
                 
                 }, 20);
                 if(this.matchedCategories.length == 4) {
                     this.showToast(this.getMistakesRemaining());
+                    this.shuffleButton.setAttribute("disabled", true);
                 }
             }
             showToast(mistakesRemaining) {
@@ -538,7 +559,7 @@
                     }
                     //if all of the selected cards are in the same category
                     if(match) {
-                        game.moveSelectedCards();
+                        game.selectCardsToMove();
                         return;
                     }
                     //if there was no match take away a dot

@@ -299,9 +299,9 @@
             resize() {
                 let width = getRectInEm(game.element).width;
                 game.cardWidth = (width - 5 * game.gap) / 4;
-                for(let row = 0; row < game.categories.length; row++) {
+                for(let row = game.matchedCategories.length; row < game.categories.length - game.matchedCategories.length; row++) {
                     for(let col = 0; col < game.categories[0].clues.length; col++) {
-                        let cell = game.cells[4 * row + col];
+                        let cell = game.cells[4 * (row - game.matchedCategories.length) + col];
                         cell.left = col * (game.cardWidth + game.gap) + game.gap;
                         cell.card.left = cell.left;
                         cell.card.element.style.setProperty("left", cell.card.left + "em");
